@@ -1,0 +1,79 @@
+networks:
+  iagro-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  keycloak_postgres_data:
+    driver: local
+
+services:
+
+  keycloak-postgres:
+    image: postgres:15-alpine
+    container_name: keycloak-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${KC_DB_NAME}
+      POSTGRES_USER: ${KC_DB_USERNAME}
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD}
+    volumes:
+      - keycloak_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${KC_DB_PORT}:5432"
+    networks:
+      - iagro-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${KC_DB_USERNAME} -d ${KC_DB_NAME}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  backend-postgres:
+    image: postgres:15-alpine
+    container_name: iagro-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    networks:
+      - iagro-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0
+    container_name: iagro-keycloak
+    restart: always
+    command: start-dev
+    environment:
+      KC_DB: ${KC_DB}
+      KC_DB_URL: jdbc:postgresql://keycloak-postgres:5432/${KC_DB_NAME}
+      KC_DB_USERNAME: ${KC_DB_USERNAME}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+
+      # Admin credentials
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+
+      # Hostname config (para desenvolvimento)
+      KC_HOSTNAME_STRICT: ${KC_HOSTNAME_STRICT}
+      KC_HTTP_ENABLED: ${KC_HTTP_ENABLED}
+    ports:
+      - "${KEYCLOAK_PORT}:8080"
+    networks:
+      - iagro-network
+    depends_on:
+      keycloak-postgres:
+        condition: service_healthy
