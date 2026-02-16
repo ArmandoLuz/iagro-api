@@ -1,8 +1,11 @@
 from fastapi import FastAPI
+from sqlalchemy.testing.plugin.plugin_base import include_tags
 from starlette.middleware.cors import CORSMiddleware
 from configs.settings import settings
 from src.health.schemas import HealthResponse
 from src.health.services import check_all_services
+from src.auth.routers import router as auth_router
+from src.users.router import router as users_router
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -17,6 +20,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+app.include_router(auth_router)
+app.include_router(users_router)
 
 @app.get("/health")
 async def health_check() -> HealthResponse:
