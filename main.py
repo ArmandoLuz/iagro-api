@@ -6,6 +6,7 @@ from src.health.schemas import HealthResponse
 from src.health.services import check_all_services
 from src.auth.routers import router as auth_router
 from src.users.router import router as users_router
+from src.property.routes import router as property_router
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -24,6 +25,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(users_router)
+app.include_router(property_router)
 
 @app.get("/health")
 async def health_check() -> HealthResponse:

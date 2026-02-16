@@ -5,6 +5,8 @@ from sqlalchemy import pool
 
 from alembic import context
 from configs.settings import settings
+from sqlmodel import SQLModel
+from src.property.models import Property  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -12,7 +14,7 @@ config = context.config
 
 config.set_main_option(
     "sqlalchemy.url",
-    settings.DATABASE_URL.replace("postgresql://", "postgresql+psycopg://"),
+    settings.DATABASE_URL.replace("postgresql+asyncpg://", "postgresql+psycopg://"),
 )
 
 # Interpret the config file for Python logging.
@@ -24,7 +26,7 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-target_metadata = None
+target_metadata = SQLModel.metadata
 
 
 def run_migrations_offline() -> None:
