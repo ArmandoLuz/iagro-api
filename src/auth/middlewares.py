@@ -10,6 +10,7 @@ from src.auth.dependencies import keycloak_openid, keycloak_admin
 from src.auth.enums import RolesEnum
 from src.auth.schemas import AuthContext
 from src.property.repositories import PropertyRepository
+from src.users.dependencies import authenticated_user_dependency
 from src.users.services import UserService
 
 

@@ -19,10 +19,12 @@ class HerdController(BaseController):
         is_admin = self._has_role(RolesEnum.ADMIN)
         is_producer = self._has_role(RolesEnum.PRODUCER)
         has_permission = self._has_permission(PermissionEnum.WRITE)
+        can_access_property = self._can_access_property(data.property_id)
 
         if is_admin and has_permission:
             return await self.service.create(data=data)
-        elif is_producer and has_permission and self._can_access_property(data.property_id):
+
+        elif is_producer and has_permission and can_access_property:
             return await self.service.create(data=data)
 
         raise HTTPException(status_code=403, detail="Permission denied")

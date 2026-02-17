@@ -2,6 +2,7 @@ from datetime import datetime, UTC
 import uuid
 
 from sqlalchemy import Index, func, text
+from sqlalchemy.orm import declared_attr
 from sqlalchemy.types import TIMESTAMP
 from sqlmodel import SQLModel, Field
 
@@ -32,8 +33,10 @@ class BaseModelMixin(SQLModel):
 
 
 class BaseModelPropertyAssociated(BaseModelMixin):
-    __table_args__ = (
-        Index("ix_id_property_id", "id", "property_id"),
-    )
+    @declared_attr
+    def __table_args__(cls):
+        return (
+            Index(f"ix_{cls.__tablename__}_id_property_id", "id", "property_id"),
+        )
 
     property_id: uuid.UUID = Field(...)

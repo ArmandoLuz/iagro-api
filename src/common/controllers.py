@@ -1,7 +1,6 @@
 import uuid
 from typing import List
 
-from keycloak.authorization import permission
 
 from src.auth.enums import RolesEnum, PermissionEnum
 from src.auth.schemas import AuthContext
