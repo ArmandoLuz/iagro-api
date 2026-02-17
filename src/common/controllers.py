@@ -1,3 +1,4 @@
+import uuid
 from typing import List
 
 from keycloak.authorization import permission
@@ -28,4 +29,7 @@ class BaseController:
 
     def _has_required_permissions(self, permissions: PermissionEnum) -> bool:
         return all(permission in self.context.user.permissions for permission in permissions)
+
+    def _can_access_property(self, property_id: uuid.UUID) -> bool:
+        return property_id in self.context.property_ids
 

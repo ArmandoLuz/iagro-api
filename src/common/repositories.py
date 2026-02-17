@@ -29,7 +29,7 @@ class BaseRepository:
     ) -> ModelType:
         statement = select(self.model).where(self.model.id == id)
 
-        if isinstance(self.model, BaseModelPropertyAssociated):
+        if issubclass(self.model, BaseModelPropertyAssociated) and property_ids is not None:
             statement = statement.where(self.model.property_id.in_(property_ids))
 
         record = await session.execute(statement)
@@ -42,7 +42,7 @@ class BaseRepository:
     ) -> List[ModelType]:
         statement = select(self.model)
 
-        if isinstance(self.model, BaseModelPropertyAssociated):
+        if issubclass(self.model, BaseModelPropertyAssociated) and property_ids is not None:
             statement = statement.where(self.model.property_id.in_(property_ids))
 
         results = await session.scalars(statement)
